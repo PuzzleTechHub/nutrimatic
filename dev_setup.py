@@ -41,7 +41,7 @@ if not shutil.which("mise"):
 
 run_shell("mise", "install")
 py_version = run_shell("python3", "-V", capture_output=True, text=True).stdout
-if py_version.startswith("Python 3.10."):
+if py_version.startswith("Python 3.14."):
     print(f"{py_version.strip()} (looks good!)")
 else:
     print(f"🚨 Wrong Python after 'mise install': {py_version}")
