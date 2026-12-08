@@ -92,10 +92,15 @@ int main(int argc, char* argv[]) {
       do_line(buf, &chains);
     }
 
-    if (chains.size() >= CHAINS_PER_FILE)
+    if (chains.size() >= CHAINS_PER_FILE) {
       write_index(argv[1], filecount++, &chains);
+      if (filecount % 100 == 0)
+        fprintf(stderr, "make-index %s: %d files written\n",
+                argv[1], filecount);
+    }
   }
 
   if (chains.size() > 0) write_index(argv[1], filecount++, &chains);
+  fprintf(stderr, "make-index %s: done, %d files written\n", argv[1], filecount);
   return 0;
 }

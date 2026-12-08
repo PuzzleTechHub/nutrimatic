@@ -6,7 +6,7 @@
 
 1. You'll need a working C++ build system; for Debian/Ubuntu:
    ```
-   sudo apt install build-essential curl
+   sudo apt install build-essential curl pkg-config
    ```
 
 2. Install [mise-en-place](https://mise.jdx.dev/) as a tool installer:
@@ -24,10 +24,7 @@ or you don't like mise...)
 
 1. As above, you'll need C++ build tools
 
-2. Use **Python 3.10** (avoids
-   [this wikiextractor bug](https://github.com/attardi/wikiextractor/issues/305)
-   exposed by
-   [this change in Python 3.11](https://github.com/python/cpython/issues/91222))
+2. Use a modern version of Python (this was tested on Python 3.14)
 
 3. You probably want to set up a
    [Python venv](https://docs.python.org/3/library/venv.html)
@@ -58,37 +55,44 @@ To actually use Nutrimatic, you will need to build an index from Wikipedia.
      wget https://dumps.wikimedia.org/enwiki/latest/enwiki-latest-pages-articles.xml.bz2
      ```
 
-     (You can also look for a
+     (If this looks like it'll take hours, Wikimedia may be throttling you;
+     you can look for a
      [mirror closer to you](https://dumps.wikimedia.org/mirrors.html).)
 
 2. Extract the text from the articles using
-   [Wikipedia Extractor](http://medialab.di.unipi.it/wiki/Wikipedia_Extractor)
-   (this generates ~12GB, and takes hours!):
+   [ruwex](https://crates.io/crates/ruwex)
+   (this generates ~12GB, and can take a while).
+   First install Rust's `cargo` if you don't have it,
+   using [rustup](https://rustup.rs/):
+   `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`.
+   Then:
 
      ```
-     pip install wikiextractor  # installs into the local virtualenv
-     wikiextractor enwiki-latest-pages-articles.xml.bz2
+     cargo install ruwex
+     wikiextractor --no-templates enwiki-latest-pages-articles.xml.bz2
      ```
-
-   (There are probably better extractors these days!)
 
    This will write many files named `text/??/wiki_??`.
 
 3. Index the text (this generates ~100GB of data, and also takes hours!):
 
      ```
-     find text -type f | xargs cat | build/make-index wikipedia
+     find text -type f | split -n l/8 - shard.
+     for s in shard.*; do
+       xargs cat < $s | build/make-index wikipedia-${s#shard.} &
+     done; wait
+     rm shard.*
      ```
 
-   This will write many files named `wikipedia.?????.index`.
-   (You can break this up by running `make-index` with different chunks of
-   input data, replacing "wikipedia" with unique names each time.)
+   This splits the input into 8 shards and indexes them in parallel
+   (change the 8 to suit your CPU cores), and will write many files named
+   `wikipedia-??.?????.index`.
 
 4. Merge the indexes; I normally do this in two stages:
 
      ```
      for x in 0 1 2 3 4 5 6 7 8 9
-     do build/merge-indexes 2 wikipedia.????$x.index wiki-merged.$x.index
+     do build/merge-indexes 2 wikipedia-*.????$x.index wiki-merged.$x.index
      done
      ```
 
