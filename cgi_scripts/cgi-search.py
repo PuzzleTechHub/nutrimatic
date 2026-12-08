@@ -5,8 +5,6 @@
 # Expects to be run with $NUTRIMATIC_FIND_EXPR and $NUTRIMATIC_INDEX set to the
 # pathnames of the find-expr binary and the merged .index file, respectively.
 
-import cgi
-import cgitb; cgitb.enable()
 import html
 import math
 import os
@@ -14,7 +12,7 @@ import resource
 import signal
 import subprocess
 import sys
-import urllib
+import urllib.parse
 
 # When find-expr reports searching this many nodes, give up and
 # print the "computation limit exceeded" message
@@ -145,8 +143,11 @@ index = os.environ["NUTRIMATIC_INDEX"]
 print('Content-type: text/html')
 print()
 
-fs = cgi.FieldStorage()
-if 'q' not in fs:  # No query, emit the home page
+params = urllib.parse.parse_qs(os.environ.get("QUERY_STRING", ""))
+def param(name, default):
+  return params.get(name, [default])[0]
+
+if 'q' not in params:  # No query, emit the home page
   print(HOME_PAGE_BEGIN)
   print(HOME_PAGE_LIST_BEGIN % {"title": "Syntax"})
   for syntax, raw in SYNTAX:
@@ -177,10 +178,10 @@ if 'q' not in fs:  # No query, emit the home page
   print(HOME_PAGE_END)
   sys.exit(0)
 
-query = fs.getvalue("q", "").strip()
-start = int(fs.getvalue("start", 0))
-num = int(fs.getvalue("num", PER_PAGE))
-max_computation = int(fs.getvalue("comp", MAX_COMPUTATION))
+query = param("q", "").strip()
+start = int(param("start", 0))
+num = int(param("num", PER_PAGE))
+max_computation = int(param("comp", MAX_COMPUTATION))
 
 # Shell out to the find-exec binary to get results
 soft, hard = resource.getrlimit(resource.RLIMIT_CPU)
