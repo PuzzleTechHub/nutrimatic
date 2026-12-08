@@ -126,8 +126,13 @@ int main(int argc, char *argv[]) {
   IndexWriter output(out);
   FrequencyCutoffWriter writer(&output, cutoff);
 
+  char first = '\0';
   while (!queue.empty()) {
     IndexWalker *next = queue.top(); queue.pop();
+    if (next->text[0] != first) {
+      first = next->text[0];
+      fprintf(stderr, "merge-indexes %s: at '%c'\n", argv[argc - 1], first);
+    }
     writer.next(next->text, next->same, next->count);
     next->next();
     if (next->text == NULL)
@@ -137,5 +142,6 @@ int main(int argc, char *argv[]) {
   }
 
   writer.next(NULL, 0, 0);
+  fprintf(stderr, "merge-indexes %s: done\n", argv[argc - 1]);
   return 0;
 }
