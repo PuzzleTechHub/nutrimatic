@@ -55,7 +55,8 @@ To actually use Nutrimatic, you will need to build an index from Wikipedia.
      wget https://dumps.wikimedia.org/enwiki/latest/enwiki-latest-pages-articles.xml.bz2
      ```
 
-     (You can also look for a
+     (If this looks like it'll take hours, Wikimedia may be throttling you;
+     you can look for a
      [mirror closer to you](https://dumps.wikimedia.org/mirrors.html).)
 
 2. Extract the text from the articles using
@@ -68,7 +69,7 @@ To actually use Nutrimatic, you will need to build an index from Wikipedia.
 
      ```
      cargo install ruwex
-     wikiextractor enwiki-latest-pages-articles.xml.bz2
+     wikiextractor --no-templates enwiki-latest-pages-articles.xml.bz2
      ```
 
    This will write many files named `text/??/wiki_??`.
