@@ -2,12 +2,11 @@
 CONAN_HOME = "{{config_root}}/conan.tmp"
 
 [tools]
-python = {version="3.14", virtualenv="venv.tmp"}
+python = { version = "3.14", virtualenv = "venv.tmp" }
 
 [settings]
 experimental = true
-python_compile = false
-python_venv_auto_create = true
+python.uv_venv_auto = "create|source"
 
 [tasks.setup]
 run = "./dev_setup.py"
