@@ -18,6 +18,11 @@ else
     '-Wno-dangling-pointer',
     '-Wno-missing-template-keyword',
   ]
+  # GCC 15+ rejects invalid code in an unused template in openfst 1.8.2's
+  # fst.h (fixed in 1.8.4), unless -Wtemplate-body is turned off
+  extra_toolchain_args += meson.get_compiler('cpp').get_supported_arguments(
+    '-Wno-template-body',
+  )
 endif
 project_args = [
   '-Wno-ignored-qualifiers',

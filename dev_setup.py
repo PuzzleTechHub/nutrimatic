@@ -49,7 +49,7 @@ else:
     exit(1)
 
 print(f"\n➡️ Python setup (pip packages)")
-py_packages = ["conan==2.15.1", "cmake==3.28.3", "pykg-config==1.3.0"]
+py_packages = ["conan==2.16.1", "cmake==3.28.3", "pykg-config==1.3.0"]
 run_shell("python3", "-m", "pip", "install", *py_packages)
 
 # Link 'pkg-config' to 'pykg-config.py' to avoid relying on system pkg-config
@@ -72,7 +72,18 @@ conan_dir = top_dir / "conan.tmp"
 profile_path = conan_dir / "profiles" / "default"
 run_shell("conan", "profile", "detect", "--name=detected", "--force")
 print(f"⚙️ Writing: {profile_path}")
-lines = ["include(detected)", "[settings]", "compiler.cppstd=17"]
+lines = [
+    "include(detected)",
+    "[settings]",
+    "compiler.cppstd=17",
+    # GCC 15+ rejects invalid code in an unused template in openfst 1.8.2's
+    # fst.h (fixed in 1.8.4), unless -Wtemplate-body is turned off
+    "{% set compiler, version, _ = detect_api.detect_default_compiler() %}",
+    '{% if compiler == "gcc" and version >= "15" %}',
+    "[conf]",
+    'openfst/*:tools.build:cxxflags=["-Wno-template-body"]',
+    "{% endif %}",
+]
 profile_path.write_text("".join(f"{l}\n" for l in lines))
 
 # gettext <1.0 (a build tool for tre) doesn't compile against glibc 2.43+
