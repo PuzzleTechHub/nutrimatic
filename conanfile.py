@@ -13,7 +13,7 @@ class NutrimaticConan(conan.ConanFile):
     options = {"shared": [True, False]}
     default_options = {"shared": False}
 
-    requires = ["openfst/1.8.2", "libxml2/2.12.4", "tre/cci.20230717"]
+    requires = ["openfst/1.8.4", "libxml2/2.12.4", "tre/cci.20230717"]
     tool_requires = ["meson/1.7.2", "ninja/1.13.2"]
     generators = ["MesonToolchain", "PkgConfigDeps", "VirtualBuildEnv"]
 

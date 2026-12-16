@@ -72,18 +72,7 @@ conan_dir = top_dir / "conan.tmp"
 profile_path = conan_dir / "profiles" / "default"
 run_shell("conan", "profile", "detect", "--name=detected", "--force")
 print(f"⚙️ Writing: {profile_path}")
-lines = [
-    "include(detected)",
-    "[settings]",
-    "compiler.cppstd=17",
-    # GCC 15+ rejects invalid code in an unused template in openfst 1.8.2's
-    # fst.h (fixed in 1.8.4), unless -Wtemplate-body is turned off
-    "{% set compiler, version, _ = detect_api.detect_default_compiler() %}",
-    '{% if compiler == "gcc" and version >= "15" %}',
-    "[conf]",
-    'openfst/*:tools.build:cxxflags=["-Wno-template-body"]',
-    "{% endif %}",
-]
+lines = ["include(detected)", "[settings]", "compiler.cppstd=17"]
 profile_path.write_text("".join(f"{l}\n" for l in lines))
 
 # gettext <1.0 (a build tool for tre) doesn't compile against glibc 2.43+
