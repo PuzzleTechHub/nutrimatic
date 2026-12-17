@@ -2,7 +2,6 @@
 
 import argparse
 import os
-import platform
 import shlex
 import shutil
 import subprocess
@@ -76,12 +75,6 @@ run_shell("conan", "profile", "detect", "--name=detected", "--force")
 print(f"⚙️ Writing: {profile_path}")
 lines = ["include(detected)", "[settings]", "compiler.cppstd=17"]
 profile_path.write_text("".join(f"{l}\n" for l in lines))
-
-# gettext <1.0 (a build tool for tre) doesn't compile against glibc 2.43+
-libc, libc_version = platform.libc_ver()
-if libc == "glibc" and [int(n) for n in libc_version.split(".")] >= [2, 43]:
-    with profile_path.open("a") as profile:
-        profile.write("[replace_tool_requires]\ngettext/*: gettext/1.0\n")
 
 print(f"\n➡️ Install C++ dependencies")
 run_shell(
