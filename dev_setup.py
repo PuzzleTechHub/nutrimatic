@@ -13,11 +13,14 @@ from pathlib import Path
 # - Use Conan (conan.io) to install C++ dependencies (openfst, etc)
 # - Use Meson (mesonbuild.com) and Ninja (ninja-build.org) to build C++
 
+
 def run_shell(*av, **kw):
     av = [str(a) for a in av]
     print(f"🐚 {shlex.join(av)}")
-    if av[:1] != ["mise"]: av = ["mise", "exec", "--", *av]
+    if av[:1] != ["mise"]:
+        av = ["mise", "exec", "--", *av]
     return subprocess.run(av, **{"check": True, **kw})
+
 
 parser = argparse.ArgumentParser(description="Nutrimatic dev environment setup")
 parser.add_argument("--clean", action="store_true", help="Wipe build dir first")
@@ -29,12 +32,12 @@ top_dir = Path(__file__).resolve().parent
 os.chdir(top_dir)
 
 if args.clean:
-    print(f"➡️ Cleaning build dir")
+    print("➡️ Cleaning build dir")
     shutil.rmtree("build", ignore_errors=True)
     shutil.rmtree("conan.tmp", ignore_errors=True)
     shutil.rmtree("venv.tmp", ignore_errors=True)
 
-print(f"\n➡️ Mise (tool manager) setup")
+print("\n➡️ Mise (tool manager) setup")
 if not shutil.which("mise"):
     print("🚨 Please install 'mise' (https://mise.jdx.dev/)")
     raise SystemExit(1)
@@ -47,10 +50,9 @@ else:
     print(f"🚨 Wrong Python after 'mise install': {py_version}")
     exit(1)
 
-print(f"\n➡️ Python setup (pip packages)")
-py_packages = ["conan==2.16.1", "cmake==3.28.3", "pykg-config==1.3.0"]
-# When uv is installed, mise creates the venv with uv, which leaves out pip
-run_shell("python3", "-m", "ensurepip")
+print("\n➡️ Python setup (pip packages)")
+py_packages = ["conan==2.23.0", "cmake==4.2.1", "pykg-config==1.3.0"]
+run_shell("python3", "-m", "ensurepip")  # for mise+uv compatibility
 run_shell("python3", "-m", "pip", "install", *py_packages)
 
 # Link 'pkg-config' to 'pykg-config.py' to avoid relying on system pkg-config
@@ -65,18 +67,18 @@ pkg_config_version = run_shell(
 if pkg_config_version:
     print(f"pkg-config {pkg_config_version} (looks good!)")
 else:
-    print(f"🚨 No output from pkg-config --version")
+    print("🚨 No output from pkg-config --version")
     exit(1)
 
-print(f"\n➡️ Conan (C++ package manager) setup")
+print("\n➡️ Conan (C++ package manager) setup")
 conan_dir = top_dir / "conan.tmp"
 profile_path = conan_dir / "profiles" / "default"
 run_shell("conan", "profile", "detect", "--name=detected", "--force")
 print(f"⚙️ Writing: {profile_path}")
 lines = ["include(detected)", "[settings]", "compiler.cppstd=17"]
-profile_path.write_text("".join(f"{l}\n" for l in lines))
+profile_path.write_text("".join(f"{line}\n" for line in lines))
 
-print(f"\n➡️ Install C++ dependencies")
+print("\n➡️ Install C++ dependencies")
 run_shell(
     "conan",
     "install",
@@ -86,11 +88,11 @@ run_shell(
 )
 
 # Clean up cached packages that weren't used in this process
-print(f"\n➡️ Clean C++ package cache")
+print("\n➡️ Clean C++ package cache")
 run_shell("conan", "remove", "--lru=1d", "--confirm", "*")
 run_shell("conan", "cache", "clean", "*")
 
-print(f"\n😎 Setup complete, build with: conan build .")
+print("\n😎 Setup complete, build with: conan build .")
 
 env = os.environ
 if not env.get("MISE_SHELL") and "mise/shims" not in env.get("PATH", ""):
