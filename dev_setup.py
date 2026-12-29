@@ -84,6 +84,7 @@ run_shell(
     "install",
     f"--settings=build_type={'Debug' if args.debug else 'Release'}",
     "--build=missing",  # Allow source builds for all packages
+    "--update=*",  # Check for recipe updates every time
     top_dir,
 )
 
