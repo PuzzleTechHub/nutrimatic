@@ -1,8 +1,8 @@
 # See https://docs.conan.io/2/reference/conanfile.html
 
 import conan
-import conan.tools.meson
 import conan.tools.files
+import conan.tools.meson
 
 
 class NutrimaticConan(conan.ConanFile):
@@ -12,9 +12,18 @@ class NutrimaticConan(conan.ConanFile):
 
     settings = "os", "compiler", "build_type", "arch"
     options = {"shared": [True, False]}
-    default_options = {"shared": False}
+    default_options = {
+        "shared": False,
+        # Link ICU's data into make-index, so that it runs without ICU_DATA
+        "icu/*:data_packaging": "static",
+    }
 
-    requires = ["openfst/1.8.4", "libxml2/2.15.0", "tre/cci.20230717"]
+    requires = [
+        "icu/79.1",
+        "libxml2/2.15.0",
+        "openfst/1.8.4",
+        "tre/cci.20230717",
+    ]
     tool_requires = ["meson/1.7.2", "ninja/1.13.2"]
     generators = ["MesonToolchain", "PkgConfigDeps", "VirtualBuildEnv"]
 

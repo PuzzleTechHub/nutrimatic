@@ -88,6 +88,13 @@ To actually use Nutrimatic, you will need to build an index from Wikipedia.
    (change the 8 to suit your CPU cores), and will write many files named
    `wikipedia-??.?????.index`.
 
+   `make-index` reads the text as UTF-8 and indexes ASCII letters and digits.
+   Other letters are folded to ASCII where they have an ASCII form (with ICU:
+   Unicode NFKD, accents dropped, then the Latin-ASCII transliteration), so
+   `Beyoncé` is indexed as `beyonce` and `Straße` as `strasse`. Symbols (`™`,
+   `©`) separate words, and text in other scripts isn't indexed.
+   `source/fold-cases.tsv` has examples, which `meson test -C build` checks.
+
 4. Merge the indexes; I normally do this in two stages:
 
      ```
