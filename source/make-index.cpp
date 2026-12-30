@@ -1,10 +1,10 @@
+#include "corpus.h"
 #include "index.h"
 
 #include <algorithm>
 #include <string>
 #include <vector>
 
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,9 +12,7 @@
 using namespace std;
 
 static const size_t CHAINS_PER_FILE = 1000000;
-static const size_t MAX_LINE_LENGTH = 65536;
 static const size_t HISTORY_WINDOW_SIZE = 40;
-static const size_t TITLE_MULTIPLIER = 10;
 
 static void do_buffer(char *text, int *len, std::vector<string>* out) {
   out->push_back(std::string(text, *len));
@@ -24,16 +22,16 @@ static void do_buffer(char *text, int *len, std::vector<string>* out) {
   memmove(text, space + 1, *len);
 }
 
-static void do_line(char const* line, std::vector<string>* out) {
+static void do_line(std::string const& line, std::vector<string>* out) {
   char buf[HISTORY_WINDOW_SIZE];
   int buflen = 0;
 
-  for (; *line != '\0'; ++line) {
+  for (size_t i = 0; i < line.size(); ++i) {
     if (buflen == sizeof(buf)) do_buffer(buf, &buflen, out);
 
-    if (isalnum(*line)) {
-      buf[buflen++] = tolower(*line);
-    } else if (*line != '\'' && buflen > 0 && buf[buflen - 1] != ' ') {
+    if (line[i] != ' ') {
+      buf[buflen++] = line[i];
+    } else if (buflen > 0 && buf[buflen - 1] != ' ') {
       buf[buflen++] = ' ';
     }
   }
@@ -75,22 +73,14 @@ int main(int argc, char* argv[]) {
   }
 
   int filecount = 0;
-  char buf[MAX_LINE_LENGTH];
+  CorpusReader reader(stdin);
+  FoldFilter filter;
+  std::string words;
   std::vector<string> chains;
-  bool next_line_is_title = false;
-  while (fgets(buf, sizeof(buf), stdin)) {
-    // Handle both output from remove-markup (with BEGIN ARTICLE: and
-    // END ARTICLE: lines) and WikiExtractor.py (with <doc ...> and </doc>).
-    if (!strncmp(buf, "BEGIN ARTICLE:", 14)) {
-      for (size_t i = 0; i < TITLE_MULTIPLIER; ++i) do_line(buf + 14, &chains);
-    } else if (!strncmp(buf, "<doc ", 5)) {
-      next_line_is_title = true;
-    } else if (next_line_is_title) {
-      for (size_t i = 0; i < TITLE_MULTIPLIER; ++i) do_line(buf, &chains);
-      next_line_is_title = false;
-    } else if (strncmp(buf, "END ARTICLE:", 12) && strncmp(buf, "</doc>", 6)) {
-      do_line(buf, &chains);
-    }
+  while (reader.next()) {
+    words.clear();
+    filter.filter(reader.text, reader.length, words);
+    for (int i = 0; i < reader.weight; ++i) do_line(words, &chains);
 
     if (chains.size() >= CHAINS_PER_FILE) {
       write_index(argv[1], filecount++, &chains);

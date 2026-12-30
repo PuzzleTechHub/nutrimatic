@@ -1,0 +1,34 @@
+# Test cases for make-index: some text and the words it's indexed as, separated
+# by a tab. test-fold.py checks them.
+AC/DC	ac dc
+Beyoncé	beyonce
+Les Misérables	les miserables
+Hopcroft's algorithm	hopcrofts algorithm
+Hopcroft’s algorithm	hopcrofts algorithm
+The Lord of the Rings: The Fellowship of the Ring	the lord of the rings the fellowship of the ring
+Rock 'n' roll	rock n roll
+Straße	strasse
+Ærøskøbing	aeroskobing
+Łódź	lodz
+Þingvellir	thingvellir
+Guðmundur	gudmundur
+Œuvre	oeuvre
+ﬁnance	finance
+Tokyo (東京)	tokyo
+Moscow (Москва)	moscow
+東京	
+  (2019 film)  	2019 film
+C++	c
+M*A*S*H	m a s h
+Ǆ	dz
+Oʻahu	oahu
+Baháʼí Faith	bahai faith
+Hawai‘i	hawaii
+Artemʹev (crater)	artemev crater
+Ħamrun	hamrun
+©2020 Acme®	2020 acme
+26′02″W	26 02 w
+Acme™ Foo	acme foo
+a™b ℠	a b
+5㎏ № 5 Ⓒ	5 5
+H₂O x² ½	h2o x2 1 2
